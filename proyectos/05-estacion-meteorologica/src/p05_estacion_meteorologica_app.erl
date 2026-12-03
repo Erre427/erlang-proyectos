@@ -8,7 +8,7 @@ start(_StartType, _StartArgs) ->
         {"/api/lecturas",  p05_lecturas_h, []},
         {"/api/promedios", p05_promedios_h, []},
         {"/metrics",       p05_metrics_h, []},
-        {"/", cowboy_static, {priv_file, p05_estacion_meteorologica, "index.html"}}
+        {"/gemelo", cowboy_static, {priv_file, p05_estacion_meteorologica, "gemelo.html"}}, {"/", cowboy_static, {priv_file, p05_estacion_meteorologica, "index.html"}}
     ]}]),
     {ok, _} = cowboy:start_clear(http, [{port, 8080}],
                                  #{env => #{dispatch => Dispatch}}),

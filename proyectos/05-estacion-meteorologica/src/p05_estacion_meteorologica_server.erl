@@ -26,7 +26,7 @@ handle_call(total, _From, #{total := N} = State) ->
 handle_call({ingestar, Lectura}, _From, #{total := N} = State) ->
     case valida(Lectura) of
         true ->
-            p05_estacion_meteorologica_store:insert(Lectura),
+            p05_estacion_meteorologica_store:insert(Lectura), p05_gemelo_bridge:enviar_lectura(Lectura),
             {reply, ok, State#{total := N + 1}};
         false ->
             {reply, {error, lectura_invalida}, State}

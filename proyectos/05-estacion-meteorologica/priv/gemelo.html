@@ -1,0 +1,475 @@
+<!DOCTYPE html><html lang="es" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Protección Civil Tijuana — Gemelo Digital Meteorológico</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'status-ok': '#3CDDC7',
+        'on-status-ok': '#003731',
+        'status-ok-container': '#005047',
+        'on-status-ok-container': '#B5FFF1',
+        'status-warn': '#FFB77D',
+        'on-status-warn': '#4D2600',
+        'status-warn-container': '#6E3900',
+        'on-status-warn-container': '#FFDCC3',
+        'status-alert': '#FFB4AB',
+        'on-status-alert': '#690005',
+        'status-alert-container': '#93000A',
+        'on-status-alert-container': '#FFDAD6',
+        'dark-primary': '#FFB77D',
+        'dark-on-primary': '#4D2600',
+        'dark-primary-container': '#D97707',
+        'dark-on-primary-container': '#2A2A2A',
+        'dark-secondary': '#44E2CD',
+        'dark-on-secondary': '#003731',
+        'dark-secondary-container': '#005047',
+        'dark-on-secondary-container': '#B5FFF1',
+        'dark-tertiary': '#96CCFF',
+        'dark-on-tertiary': '#003353',
+        'dark-error': '#FFB4AB',
+        'dark-surface': '#151311',
+        'dark-surface-container-lowest': '#100E0C',
+        'dark-surface-container-low': '#1D1B19',
+        'dark-surface-container': '#211F1D',
+        'dark-surface-container-high': '#2C2927',
+        'dark-surface-container-highest': '#373432',
+        'dark-on-surface': '#E8E1DD',
+        'dark-on-surface-variant': '#DBC2B0',
+        'dark-outline': '#A38C7C',
+        'dark-outline-variant': '#554336'
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px'
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'section': '24px',
+        'page-margin': '24px'
+      },
+      fontFamily: {
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Space Grotesk"', 'sans-serif'],
+        'mono': ['"Space Mono"', 'monospace']
+      },
+      fontSize: {
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', fontWeight: '600' }],
+        'body-md': ['15px', { lineHeight: '22px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', fontWeight: '400' }]
+      }
+    }
+  }
+};
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Space+Grotesk:wght@500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      overflow: hidden;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-dark-surface text-dark-on-surface font-body antialiased">
+  <div class="min-h-screen w-full max-w-[1440px] mx-auto p-page-margin flex flex-col gap-section">
+    <header class="rounded-md bg-dark-surface-container-low border border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md">
+          <div class="w-10 h-10 rounded bg-dark-primary-container text-dark-on-primary-container flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">radar</span>
+          </div>
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 class="font-headline text-headline-lg text-dark-on-surface">Protección Civil Tijuana — Gemelo Digital Meteorológico</h1>
+            <p id="api-url-display" class="font-mono text-mono-md text-dark-on-surface-variant tabular-nums">API REST Prolog: conectando...</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-gutter-sm">
+          <span id="api-status-badge" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-status-warn-container text-on-status-warn-container font-label text-label-sm">
+            <span class="material-symbols-outlined text-label-lg" aria-hidden="true">sync</span>
+            <span id="api-status-text">Conectando...</span>
+          </span>
+          <button id="btn-refresh-all" type="button" title="Refrescar estado de zonas" class="inline-flex items-center justify-center p-gutter-sm rounded bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant hover:bg-dark-surface-container-highest">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">refresh</span>
+          </button>
+        </div>
+      </div>
+
+      <nav aria-label="Carga de escenarios meteorológicos" class="pt-gutter-sm border-t border-dark-outline-variant flex flex-col gap-gutter-sm">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <span class="font-label text-label-sm text-dark-on-surface-variant">Escenarios de simulación (GET /api/situacion?id=1..5)</span>
+          <span id="active-scenario-feedback" class="font-mono text-mono-md text-dark-outline tabular-nums">Escenario activo: 1: Santa Ana (inicial)</span>
+        </div>
+        <div id="scenario-buttons" class="flex flex-wrap items-center gap-gutter-sm">
+          <button data-scenario-id="1" type="button" class="scenario-btn inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant font-label text-label-lg hover:bg-dark-surface-container-highest">1: Santa Ana</button>
+          <button data-scenario-id="2" type="button" class="scenario-btn inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant font-label text-label-lg hover:bg-dark-surface-container-highest">2: Ventana incompleta</button>
+          <button data-scenario-id="3" type="button" class="scenario-btn inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant font-label text-label-lg hover:bg-dark-surface-container-highest">3: Sensor atascado</button>
+          <button data-scenario-id="4" type="button" class="scenario-btn inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant font-label text-label-lg hover:bg-dark-surface-container-highest">4: Lote atrasado</button>
+          <button data-scenario-id="5" type="button" class="scenario-btn inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant font-label text-label-lg hover:bg-dark-surface-container-highest">5: Contradicción redes</button>
+        </div>
+      </nav>
+    </header>
+
+    <main class="flex flex-col gap-section">
+      <section aria-label="Estado de zonas meteorológicas" class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-md items-stretch">
+        <article class="h-full rounded-md bg-dark-surface-container border border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex flex-wrap items-start justify-between gap-gutter-md pb-gutter-sm border-b border-dark-outline-variant">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-headline-md text-dark-primary" aria-hidden="true">air</span>
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 class="font-headline text-headline-md text-dark-on-surface">Zona Cañón</h2>
+                <span class="font-mono text-mono-md text-dark-outline">GET /api/estado?zona=canon</span>
+              </div>
+            </div>
+            <span id="canon-decision-badge" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-status-warn-container text-on-status-warn-container font-label text-label-sm">
+              <span id="canon-decision-icon" class="material-symbols-outlined text-label-lg" aria-hidden="true">hourglass_empty</span>
+              <span id="canon-decision-text">CONSULTANDO...</span>
+            </span>
+          </header>
+
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm rounded bg-dark-surface-container-high px-gutter-md py-gutter-sm">
+            <div class="flex items-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-title-md text-dark-primary" aria-hidden="true">link_off</span>
+              <span class="font-label text-label-sm text-dark-on-surface-variant">Eslabón más frágil</span>
+            </div>
+            <span id="canon-eslabon" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container-lowest border border-dark-outline-variant font-mono text-mono-md text-dark-primary">—</span>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <h3 class="font-label text-label-sm text-dark-on-surface-variant">Explicación lógica completa</h3>
+            <div class="rounded bg-dark-surface-container-lowest border border-dark-outline-variant p-gutter-md">
+              <p id="canon-explicacion" class="font-body text-body-md text-dark-on-surface">Consultando al gemelo digital...</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md mt-auto">
+            <div class="flex flex-col gap-gutter-xs rounded bg-dark-surface-container-low border border-dark-outline-variant p-gutter-md">
+              <div class="flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-title-md text-dark-tertiary" aria-hidden="true">checklist</span>
+                <h3 class="font-label text-label-sm text-dark-on-surface">Qué falta para avisar</h3>
+              </div>
+              <ul id="canon-requisitos" class="flex flex-col gap-gutter-xs font-body text-body-sm text-dark-on-surface-variant"></ul>
+            </div>
+            <div class="flex flex-col gap-gutter-xs rounded bg-dark-surface-container-low border border-dark-outline-variant p-gutter-md">
+              <div class="flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-title-md text-dark-error" aria-hidden="true">sensors</span>
+                <h3 class="font-label text-label-sm text-dark-on-surface">Sensores sospechosos</h3>
+              </div>
+              <ul id="canon-sensores" class="flex flex-col gap-gutter-xs font-body text-body-sm text-dark-on-surface-variant"></ul>
+            </div>
+          </div>
+        </article>
+
+        <article class="h-full rounded-md bg-dark-surface-container border border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex flex-wrap items-start justify-between gap-gutter-md pb-gutter-sm border-b border-dark-outline-variant">
+            <div class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-headline-md text-dark-secondary" aria-hidden="true">waves</span>
+              <div class="flex flex-col gap-gutter-xs">
+                <h2 class="font-headline text-headline-md text-dark-on-surface">Zona Costa</h2>
+                <span class="font-mono text-mono-md text-dark-outline">GET /api/estado?zona=costa</span>
+              </div>
+            </div>
+            <span id="costa-decision-badge" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-status-warn-container text-on-status-warn-container font-label text-label-sm">
+              <span id="costa-decision-icon" class="material-symbols-outlined text-label-lg" aria-hidden="true">hourglass_empty</span>
+              <span id="costa-decision-text">CONSULTANDO...</span>
+            </span>
+          </header>
+
+          <div class="flex flex-wrap items-center justify-between gap-gutter-sm rounded bg-dark-surface-container-high px-gutter-md py-gutter-sm">
+            <div class="flex items-center gap-gutter-xs">
+              <span class="material-symbols-outlined text-title-md text-dark-secondary" aria-hidden="true">link_off</span>
+              <span class="font-label text-label-sm text-dark-on-surface-variant">Eslabón más frágil</span>
+            </div>
+            <span id="costa-eslabon" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-dark-surface-container-lowest border border-dark-outline-variant font-mono text-mono-md text-dark-secondary">—</span>
+          </div>
+
+          <div class="flex flex-col gap-gutter-xs">
+            <h3 class="font-label text-label-sm text-dark-on-surface-variant">Explicación lógica completa</h3>
+            <div class="rounded bg-dark-surface-container-lowest border border-dark-outline-variant p-gutter-md">
+              <p id="costa-explicacion" class="font-body text-body-md text-dark-on-surface">Consultando al gemelo digital...</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md mt-auto">
+            <div class="flex flex-col gap-gutter-xs rounded bg-dark-surface-container-low border border-dark-outline-variant p-gutter-md">
+              <div class="flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-title-md text-dark-tertiary" aria-hidden="true">checklist</span>
+                <h3 class="font-label text-label-sm text-dark-on-surface">Qué falta para avisar</h3>
+              </div>
+              <ul id="costa-requisitos" class="flex flex-col gap-gutter-xs font-body text-body-sm text-dark-on-surface-variant"></ul>
+            </div>
+            <div class="flex flex-col gap-gutter-xs rounded bg-dark-surface-container-low border border-dark-outline-variant p-gutter-md">
+              <div class="flex items-center gap-gutter-xs">
+                <span class="material-symbols-outlined text-title-md text-dark-error" aria-hidden="true">sensors</span>
+                <h3 class="font-label text-label-sm text-dark-on-surface">Sensores sospechosos</h3>
+              </div>
+              <ul id="costa-sensores" class="flex flex-col gap-gutter-xs font-body text-body-sm text-dark-on-surface-variant"></ul>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section aria-label="Módulos de análisis temporal e hipótesis" class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-md items-stretch">
+        <article class="h-full rounded-md bg-dark-surface-container-low border border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-headline-md text-dark-tertiary" aria-hidden="true">history</span>
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 class="font-headline text-headline-md text-dark-on-surface">Auditoría Temporal</h2>
+              <span class="font-mono text-mono-md text-dark-outline tabular-nums">GET /api/auditoria?zona=canon&instante=<span id="auditoria-instante-preview">80</span></span>
+            </div>
+          </header>
+          <form id="form-auditoria" class="grid grid-cols-1 sm:grid-cols-[1fr_200px] items-end gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-dark-on-surface-variant">Instante (zona=canon)</span>
+              <input id="input-instante" type="number" value="80" min="0" step="1" required class="rounded bg-dark-surface-container-lowest border border-dark-outline-variant text-dark-on-surface font-mono text-mono-md px-gutter-md py-gutter-sm">
+            </label>
+            <button type="submit" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-dark-secondary text-dark-on-secondary font-label text-label-lg hover:opacity-90">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">manage_search</span>
+              <span>Consultar auditoría</span>
+            </button>
+          </form>
+          <div class="flex flex-col gap-gutter-xs flex-1">
+            <span class="font-label text-label-sm text-dark-on-surface-variant">Respuesta del servidor</span>
+            <pre id="auditoria-output" class="flex-1 min-h-[140px] rounded bg-dark-surface-container-lowest border border-dark-outline-variant p-gutter-md font-mono text-mono-md text-dark-on-surface whitespace-pre-wrap break-words">Presione "Consultar auditoría" para inspeccionar el instante seleccionado.</pre>
+          </div>
+        </article>
+
+        <article class="h-full rounded-md bg-dark-surface-container-low border border-dark-outline-variant p-gutter-lg flex flex-col gap-gutter-md">
+          <header class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-headline-md text-dark-secondary" aria-hidden="true">science</span>
+            <div class="flex flex-col gap-gutter-xs">
+              <h2 class="font-headline text-headline-md text-dark-on-surface">Simulación Contrafactual</h2>
+              <span class="font-mono text-mono-md text-dark-outline tabular-nums">GET /api/hipotesis?estacion=secundaria&adelanto=<span id="hipotesis-adelanto-preview">20</span>&instante=76</span>
+            </div>
+          </header>
+          <form id="form-hipotesis" class="grid grid-cols-1 sm:grid-cols-[1fr_200px] items-end gap-gutter-md">
+            <label class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-sm text-dark-on-surface-variant">Minutos de adelanto (instante=76)</span>
+              <input id="input-adelanto" type="number" value="20" min="0" step="1" required class="rounded bg-dark-surface-container-lowest border border-dark-outline-variant text-dark-on-surface font-mono text-mono-md px-gutter-md py-gutter-sm">
+            </label>
+            <button type="submit" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-dark-secondary text-dark-on-secondary font-label text-label-lg hover:opacity-90">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">play_arrow</span>
+              <span>Simular hipótesis</span>
+            </button>
+          </form>
+          <div class="flex flex-col gap-gutter-xs flex-1">
+            <span class="font-label text-label-sm text-dark-on-surface-variant">Respuesta del servidor</span>
+            <pre id="hipotesis-output" class="flex-1 min-h-[140px] rounded bg-dark-surface-container-lowest border border-dark-outline-variant p-gutter-md font-mono text-mono-md text-dark-on-surface whitespace-pre-wrap break-words">Presione "Simular hipótesis" para evaluar el adelanto en estación secundaria.</pre>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const HOST_PORT = window.location.hostname + ':8081';
+      const API_BASE = window.location.protocol + '//' + HOST_PORT;
+      document.getElementById('api-url-display').textContent = 'API REST Prolog: ' + API_BASE;
+
+      const apiStatusBadge = document.getElementById('api-status-badge');
+      const apiStatusText = document.getElementById('api-status-text');
+      const activeScenarioFeedback = document.getElementById('active-scenario-feedback');
+      const scenarioButtons = document.querySelectorAll('.scenario-btn');
+      const inputInstante = document.getElementById('input-instante');
+      const instantePreview = document.getElementById('auditoria-instante-preview');
+      const auditoriaOutput = document.getElementById('auditoria-output');
+      const inputAdelanto = document.getElementById('input-adelanto');
+      const adelantoPreview = document.getElementById('hipotesis-adelanto-preview');
+      const hipotesisOutput = document.getElementById('hipotesis-output');
+
+      function setApiStatus(online, message) {
+        if (online) {
+          apiStatusBadge.className = 'inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-status-ok-container text-on-status-ok-container font-label text-label-sm';
+          apiStatusBadge.querySelector('.material-symbols-outlined').textContent = 'check_circle';
+        } else {
+          apiStatusBadge.className = 'inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-status-alert-container text-on-status-alert-container font-label text-label-sm';
+          apiStatusBadge.querySelector('.material-symbols-outlined').textContent = 'cloud_off';
+        }
+        apiStatusText.textContent = message;
+      }
+
+      function classifyDecision(decisionText) {
+        const text = String(decisionText || '').toLowerCase();
+        if (text === 'emitir_aviso_incendio' || text.startsWith('emitir')) {
+          return {
+            badgeClass: 'inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-status-alert-container text-on-status-alert-container font-label text-label-sm',
+            icon: 'emergency_home'
+          };
+        }
+        if (text === 'no_emitir_aviso' || text.startsWith('no_emitir')) {
+          return {
+            badgeClass: 'inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-status-ok-container text-on-status-ok-container font-label text-label-sm',
+            icon: 'verified'
+          };
+        }
+        return {
+          badgeClass: 'inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-status-warn-container text-on-status-warn-container font-label text-label-sm',
+          icon: 'warning'
+        };
+      }
+
+      function renderList(listEl, items, emptyMessage, isWarning) {
+        listEl.innerHTML = '';
+        const normalized = Array.isArray(items) ? items.filter(i => i !== null && i !== undefined && String(i).trim() !== '') : [];
+        if (normalized.length === 0) {
+          const li = document.createElement('li');
+          li.className = 'text-dark-outline';
+          li.textContent = emptyMessage;
+          listEl.appendChild(li);
+          return;
+        }
+        normalized.forEach(function (item) {
+          const li = document.createElement('li');
+          li.className = isWarning ? 'flex items-start gap-gutter-xs text-dark-error' : 'flex items-start gap-gutter-xs text-dark-on-surface';
+          const bullet = document.createElement('span');
+          bullet.className = 'font-mono text-mono-md';
+          bullet.textContent = isWarning ? '!' : '•';
+          const text = document.createElement('span');
+          text.textContent = typeof item === 'object' ? (item.estacion + ' (' + item.sensor + '): ' + item.motivo) : String(item);
+          li.appendChild(bullet);
+          li.appendChild(text);
+          listEl.appendChild(li);
+        });
+      }
+
+      function renderZone(prefix, data) {
+        const badge = document.getElementById(prefix + '-decision-badge');
+        const icon = document.getElementById(prefix + '-decision-icon');
+        const decisionText = document.getElementById(prefix + '-decision-text');
+        const eslabonEl = document.getElementById(prefix + '-eslabon');
+        const explicacionEl = document.getElementById(prefix + '-explicacion');
+        const requisitosEl = document.getElementById(prefix + '-requisitos');
+        const sensoresEl = document.getElementById(prefix + '-sensores');
+        const decision = data.decision || 'SIN DECISIÓN';
+        const styleInfo = classifyDecision(decision);
+        badge.className = styleInfo.badgeClass;
+        icon.textContent = styleInfo.icon;
+        decisionText.textContent = decision;
+        eslabonEl.textContent = data.eslabon_fragil ? String(data.eslabon_fragil) : 'ninguno';
+        explicacionEl.textContent = data.explicacion || 'Sin explicación lógica disponible.';
+        renderList(requisitosEl, data.requisitos_faltantes, 'Sin requisitos pendientes para avisar.', false);
+        renderList(sensoresEl, data.sensores_sospechosos, 'Todos los sensores en rango nominal.', true);
+      }
+
+      function renderZoneError(prefix, zonaName, errorMsg) {
+        const badge = document.getElementById(prefix + '-decision-badge');
+        badge.className = 'inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-full bg-status-alert-container text-on-status-alert-container font-label text-label-sm';
+        document.getElementById(prefix + '-decision-icon').textContent = 'cloud_off';
+        document.getElementById(prefix + '-decision-text').textContent = 'SIN CONEXIÓN';
+        document.getElementById(prefix + '-eslabon').textContent = 'API no disponible';
+        document.getElementById(prefix + '-explicacion').textContent = 'No se pudo consultar ' + API_BASE + '/api/estado?zona=' + zonaName + ' (' + errorMsg + '). Verifique que el puerto 8081 esté abierto en EC2.';
+      }
+
+      async function fetchZone(zonaKey, prefix) {
+        try {
+          const response = await fetch(API_BASE + '/api/estado?zona=' + encodeURIComponent(zonaKey));
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          const data = await response.json();
+          renderZone(prefix, data);
+          return true;
+        } catch (err) {
+          renderZoneError(prefix, zonaKey, err.message || 'Error de red');
+          return false;
+        }
+      }
+
+      async function refreshAllZones() {
+        const results = await Promise.all([fetchZone('canon', 'canon'), fetchZone('costa', 'costa')]);
+        if (results[0] && results[1]) {
+          setApiStatus(true, 'Conectado a ' + HOST_PORT);
+        } else {
+          setApiStatus(false, 'Sin conexión a ' + HOST_PORT);
+        }
+      }
+
+      function setActiveScenarioButton(activeId) {
+        scenarioButtons.forEach(function (btn) {
+          const id = btn.getAttribute('data-scenario-id');
+          if (id === String(activeId)) {
+            btn.className = 'scenario-btn inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-dark-primary text-dark-on-primary font-label text-label-lg';
+          } else {
+            btn.className = 'scenario-btn inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded bg-dark-surface-container-high text-dark-on-surface border border-dark-outline-variant font-label text-label-lg hover:bg-dark-surface-container-highest';
+          }
+        });
+      }
+
+      async function loadScenario(id, label) {
+        setActiveScenarioButton(id);
+        activeScenarioFeedback.textContent = 'Cargando escenario ' + id + '...';
+        try {
+          const response = await fetch(API_BASE + '/api/situacion?id=' + encodeURIComponent(id));
+          if (!response.ok) throw new Error('HTTP ' + response.status);
+          activeScenarioFeedback.textContent = 'Escenario activo: ' + label;
+          await refreshAllZones();
+        } catch (err) {
+          activeScenarioFeedback.textContent = 'Error al cargar escenario ' + id + ': ' + (err.message || 'Sin conexión');
+          await refreshAllZones();
+        }
+      }
+
+      scenarioButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          loadScenario(btn.getAttribute('data-scenario-id'), btn.textContent.trim());
+        });
+      });
+
+      document.getElementById('btn-refresh-all').addEventListener('click', refreshAllZones);
+      inputInstante.addEventListener('input', function () { instantePreview.textContent = inputInstante.value || '0'; });
+      inputAdelanto.addEventListener('input', function () { adelantoPreview.textContent = inputAdelanto.value || '0'; });
+
+      async function fetchServerText(url, outputEl) {
+        outputEl.textContent = 'Consultando ' + url + '...';
+        try {
+          const response = await fetch(url);
+          const rawText = await response.text();
+          if (!response.ok) { outputEl.textContent = 'Error HTTP ' + response.status + ':\n' + rawText; return; }
+          try {
+            const parsed = JSON.parse(rawText);
+            outputEl.textContent = typeof parsed === 'string' ? parsed : JSON.stringify(parsed, null, 2);
+          } catch (_) {
+            outputEl.textContent = rawText;
+          }
+        } catch (err) {
+          outputEl.textContent = 'Error de conexión con ' + API_BASE + ': ' + (err.message || 'No se pudo conectar');
+        }
+      }
+
+      document.getElementById('form-auditoria').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const instante = inputInstante.value || '80';
+        fetchServerText(API_BASE + '/api/auditoria?zona=canon&instante=' + encodeURIComponent(instante), auditoriaOutput);
+      });
+
+      document.getElementById('form-hipotesis').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const adelanto = inputAdelanto.value || '20';
+        fetchServerText(API_BASE + '/api/hipotesis?estacion=secundaria&adelanto=' + encodeURIComponent(adelanto) + '&instante=76', hipotesisOutput);
+      });
+
+      document.addEventListener('DOMContentLoaded', refreshAllZones);
+    })();
+  </script>
+</body></html>
